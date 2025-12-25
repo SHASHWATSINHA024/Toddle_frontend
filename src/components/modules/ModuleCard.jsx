@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useSortable, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 import ModuleItem from './ModuleItem';
 
@@ -9,10 +11,32 @@ const ModuleCard = ({
   items = [],
   onAddItem,
   onDeleteItem,
+  onEditItem,
 }) => {
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: module.id,
+    data: {
+      type: 'module',
+      module,
+    },
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
 
   const moduleItems = items.filter(item => item.moduleId === module.id);
 
@@ -46,9 +70,16 @@ const ModuleCard = ({
   };
 
   return (
-    <div className="module-card-container">
+    <div
+      className="module-card-container"
+      ref={setNodeRef}
+      style={style}
+    >
       <div className="module-card" onClick={toggleExpanded}>
         <div className="module-content">
+          <div className="drag-handle" {...attributes} {...listeners}>
+            <span className="drag-icon">⠿</span>
+          </div>
           <div className="module-icon">
             <span className={`icon ${isExpanded ? 'expanded' : ''}`}>▼</span>
           </div>
@@ -113,13 +144,19 @@ const ModuleCard = ({
           ) : (
             <div className="module-items">
               <div className="module-items-list">
-                {moduleItems.map(item => (
-                  <ModuleItem
-                    key={item.id}
-                    item={item}
-                    onDelete={onDeleteItem}
-                  />
-                ))}
+                <SortableContext
+                  items={moduleItems.map(i => i.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {moduleItems.map(item => (
+                    <ModuleItem
+                      key={item.id}
+                      item={item}
+                      onDelete={onDeleteItem}
+                      onEdit={onEditItem}
+                    />
+                  ))}
+                </SortableContext>
               </div>
               <div className="add-item-container">
                 <button className="add-item-button" onClick={toggleAddMenu}>

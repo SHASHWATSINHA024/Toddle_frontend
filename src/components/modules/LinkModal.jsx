@@ -1,21 +1,47 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-const LinkModal = ({ isOpen, onClose, onSave, moduleId }) => {
+const LinkModal = ({ isOpen, onClose, onSave, item }) => {
   const [linkTitle, setLinkTitle] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
+  const [error, setError] = useState('');
 
-  const handleSubmit = e => {
+  useEffect(() => {
+    if (item) {
+      setLinkTitle(item.title || '');
+      setLinkUrl(item.url || '');
+    } else {
+      setLinkTitle('');
+      setLinkUrl('');
+    }
+    setError('');
+  }, [item, isOpen]);
+
+  const validateUrl = (url) => {
+    try {
+      new URL(url);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const handleSubmit = (e) => {
     e.preventDefault();
 
+    if (!validateUrl(linkUrl)) {
+      setError('Please enter a valid URL (e.g., https://example.com)');
+      return;
+    }
+
     onSave({
-      id: Date.now().toString(),
-      moduleId,
+      id: item?.id || Date.now().toString(),
       type: 'link',
       title: linkTitle.trim(),
       url: linkUrl.trim(),
     });
     setLinkTitle('');
     setLinkUrl('');
+    setError('');
   };
 
   if (!isOpen) return null;
@@ -24,7 +50,7 @@ const LinkModal = ({ isOpen, onClose, onSave, moduleId }) => {
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>Add a link</h2>
+          <h2>{item ? 'Edit link' : 'Add a link'}</h2>
           <button className="modal-close" onClick={onClose}>
             ×
           </button>
@@ -37,7 +63,7 @@ const LinkModal = ({ isOpen, onClose, onSave, moduleId }) => {
                 id="link-title"
                 type="text"
                 value={linkTitle}
-                onChange={e => setLinkTitle(e.target.value)}
+                onChange={(e) => setLinkTitle(e.target.value)}
                 placeholder="Link title"
                 className="form-input"
                 autoFocus
@@ -49,10 +75,14 @@ const LinkModal = ({ isOpen, onClose, onSave, moduleId }) => {
                 id="link-url"
                 type="text"
                 value={linkUrl}
-                onChange={e => setLinkUrl(e.target.value)}
+                onChange={(e) => {
+                  setLinkUrl(e.target.value);
+                  setError('');
+                }}
                 placeholder="https://example.com"
-                className="form-input"
+                className={`form-input ${error ? 'input-error' : ''}`}
               />
+              {error && <p className="error-message">{error}</p>}
             </div>
           </div>
           <div className="modal-footer">
@@ -64,7 +94,7 @@ const LinkModal = ({ isOpen, onClose, onSave, moduleId }) => {
               className="btn-create"
               disabled={!linkTitle.trim() || !linkUrl.trim()}
             >
-              Add link
+              {item ? 'Save changes' : 'Add link'}
             </button>
           </div>
         </form>
