@@ -441,6 +441,46 @@ body {
   transform: translateY(-2px);
 }
 
+/* Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 40px;
+  text-align: center;
+  background: white;
+  border-radius: var(--radius-lg);
+  border: 2px dashed var(--border-color);
+  margin-top: 24px;
+}
+
+.empty-state-illustration {
+  margin-bottom: 32px;
+  opacity: 0.8;
+}
+
+.empty-state-image {
+  width: 240px;
+  height: auto;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.05));
+}
+
+.empty-state-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+}
+
+.empty-state-description {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 400px;
+  line-height: 1.6;
+}
+
 /* Responsive */
 @media (max-width: 1280px) {
   .course-builder-main {

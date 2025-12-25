@@ -1,9 +1,11 @@
+import ResourcesIcon from '../../assets/Resources.svg';
+
 const EmptyState = () => {
   return (
     <div className="empty-state">
       <div className="empty-state-illustration">
         <img
-          src="/##.svg"
+          src={ResourcesIcon}
           alt="Empty illustration"
           className="empty-state-image"
         />
